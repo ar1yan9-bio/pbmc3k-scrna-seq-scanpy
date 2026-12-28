@@ -1,15 +1,15 @@
 """Step 1: Download, inspect, and quality-control the 10x PBMC 3k dataset.
 
 Two-phase workflow to prevent silent or unapproved data filtering:
-  1. inspect (default): Downloads 10x Genomics 3k PBMCs into ``data/``,
+  1. inspect (default): Downloads 10x Genomics 3k PBMCs into `data/`,
      verifies matrix integrity, flags MT/ribosomal/hemoglobin genes, computes
      QC metrics, prints summary quantiles and dry-run filter counts, and saves
-     pre-filter diagnostic plots to ``results/``. Does NOT filter or overwrite
+     pre-filter diagnostic plots to `results/`. Does NOT filter or overwrite
      any dataset file.
-  2. filter: Reloads untouched ``data/pbmc3k_raw.h5ad``, applies explicitly
+  2. filter: Reloads untouched `data/pbmc3k_raw.h5ad`, applies explicitly
      approved QC thresholds, reports exact cell/gene counts before and after
      every step, verifies post-filter integrity and raw file immutability,
-     saves ``data/pbmc3k_qc.h5ad``, and writes a post-filter violin plot.
+     saves `data/pbmc3k_qc.h5ad`, and writes a post-filter violin plot.
 
 Example usage:
     micromamba run -n scrna python scripts/01_load_and_qc.py --mode inspect
@@ -51,7 +51,7 @@ QC_H5AD_PATH = DATA_DIR / "pbmc3k_qc.h5ad"
 
 
 def configure_paths_and_scanpy() -> None:
-    """Pin Scanpy directories inside ``data/`` and ``results/`` and seed RNG."""
+    """Pin Scanpy directories inside `data/` and `results/` and seed RNG."""
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -83,7 +83,7 @@ def estimate_matrix_ram_mb(matrix: object) -> float:
 
 
 def load_raw_pbmc3k() -> Tuple[ad.AnnData, str]:
-    """Download/load untouched 10x PBMC 3k dataset and return ``(adata, sha256)``."""
+    """Download/load untouched 10x PBMC 3k dataset and return `(adata, sha256)`."""
     print(f"[INFO] Loading 10x PBMC 3k via scanpy.datasets.pbmc3k() -> {RAW_H5AD_PATH}")
     adata = sc.datasets.pbmc3k()
 
@@ -144,7 +144,7 @@ def verify_matrix_integrity(adata: ad.AnnData, label: str) -> None:
 
 
 def annotate_gene_groups(adata: ad.AnnData) -> Dict[str, int]:
-    """Flag mitochondrial, ribosomal, and hemoglobin genes on ``adata.var``."""
+    """Flag mitochondrial, ribosomal, and hemoglobin genes on `adata.var`."""
     var_names = adata.var_names.astype(str)
     adata.var["mt"] = np.asarray(var_names.str.startswith("MT-"), dtype=bool)
     adata.var["ribo"] = np.asarray(var_names.str.startswith(("RPS", "RPL")), dtype=bool)
@@ -472,7 +472,7 @@ def verify_raw_unchanged(expected_sha256: str) -> None:
 
 
 def save_and_verify_qc_object(adata_qc: ad.AnnData) -> None:
-    """Write ``data/pbmc3k_qc.h5ad`` and verify it reloads with matching shape."""
+    """Write `data/pbmc3k_qc.h5ad` and verify it reloads with matching shape."""
     adata_qc.write_h5ad(QC_H5AD_PATH, compression="gzip")
     size_mb = QC_H5AD_PATH.stat().st_size / (1024**2)
     reloaded = sc.read_h5ad(QC_H5AD_PATH)
