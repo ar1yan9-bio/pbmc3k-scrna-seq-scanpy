@@ -23,7 +23,7 @@ N_TOP_GENES = 2000
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
-RESULTS_STEP2_DIR = PROJECT_ROOT / "results" / "step2_plots"
+RESULTS_STEP2_DIR = PROJECT_ROOT / "results" / "hvg_and_normalization_plots"
 RAW_H5AD_PATH = DATA_DIR / "pbmc3k_raw.h5ad"
 QC_H5AD_PATH = DATA_DIR / "pbmc3k_qc.h5ad"
 OUT_H5AD_PATH = DATA_DIR / "pbmc3k_norm_hvg.h5ad"
