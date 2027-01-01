@@ -84,8 +84,10 @@ Instead of hard-coding barcodes or deleting cells, `src/scrna_pipeline.py` adds 
 pbmc3k-scrna-seq-scanpy/
 ├── README.md
 ├── app.py                           # Interactive Streamlit dashboard
+├── Dockerfile                       # Reproducible container (Streamlit + CLI)
 ├── environment.yml                  # Pinned conda-forge environment
 ├── requirements.txt                 # Pinned core pip dependencies
+├── .dockerignore                    # Excludes data, results, caches & markdown
 ├── .gitignore                       # Excludes data/*, *.h5ad, caches
 ├── src/
 │   ├── __init__.py
@@ -152,6 +154,31 @@ micromamba run -n scrna streamlit run app.py
 
 The Streamlit dashboard supports the built-in `pbmc3k` demo, `.h5ad` / 10x `.h5` / 10x MTX `.zip` uploads (200 MB cap), live QC / resolution / Scrublet / `platelet_min_log1p` controls, live gene UMAP exploration, and CSV / `.h5ad` downloads.
 
+### 5. Run with Docker
+
+**Build the image:**
+~~~bash
+docker build -t pbmc3k-scrna:latest .
+~~~
+
+**Launch the interactive dashboard** (then open `http://localhost:8501`):
+~~~bash
+docker run --rm -p 8501:8501 pbmc3k-scrna:latest
+~~~
+
+**Run the CLI pipeline with mounted host directories:**
+Pass `--user "$(id -u):$(id -g)" -e HOME=/tmp -e NUMBA_CACHE_DIR=/tmp/numba` so the container reads host files cleanly and outputs remain owned by the host user.
+~~~bash
+mkdir -p results/docker_run
+docker run --rm \
+  --user "$(id -u):$(id -g)" \
+  -e HOME=/tmp -e NUMBA_CACHE_DIR=/tmp/numba \
+  -v "$PWD/data:/app/data:ro" \
+  -v "$PWD/results/docker_run:/out" \
+  pbmc3k-scrna:latest \
+  python scripts/run_pipeline.py --input /app/data/pbmc3k_raw.h5ad --output-dir /out
+~~~
+
 ### Scanpy 1.13.1 / AnnData 0.14.0 Compatibility
 `src/scrna_pipeline.py` uses `sc.pp.neighbors(..., use="obsm.X_pca")` for Scanpy `1.13.1` / AnnData `0.14.0` and passes `use_raw=False` to `sc.tl.rank_genes_groups` so marker testing reads `.X` even if an uploaded `.h5ad` has `.raw`.
 
@@ -159,8 +186,8 @@ The Streamlit dashboard supports the built-in `pbmc3k` demo, `.h5ad` / 10x `.h5`
 
 - **Ambient RNA decontamination:** Public `pbmc3k` is a clean baseline dataset; larger clinical or solid-tissue cohorts generally benefit from background RNA correction (e.g., SoupX or CellBender) before normalization and clustering.
 - **Rare-population doublet sensitivity:** Because Scrublet generates synthetic pairs proportionally to cell-type abundance, rare heterotypic aggregates (such as platelet–monocyte complexes) can be missed and should be audited alongside marker-based flags.
-- **Upcoming milestones:**
-  - Reproducible **Docker container** (`Dockerfile` + `.dockerignore`) packaging the pinned environment, CLI runner, and dashboard.
+- **Future directions:**
+  - Multi-sample batch integration (e.g., Harmony or scVI) alongside ambient RNA decontamination for multi-donor cohorts.
 
 ## References
 

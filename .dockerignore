@@ -1,0 +1,11 @@
+.git/
+.gitignore
+*.md
+data/
+results/
+**/__pycache__/
+**/*.pyc
+**/.ipynb_checkpoints/
+**/.DS_Store
+**/*.h5ad
+**/.pytest_cache/
