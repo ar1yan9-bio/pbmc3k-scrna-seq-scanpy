@@ -1,0 +1,17 @@
+# Pinned core Python dependencies for the scrna environment (Python 3.14.11)
+# Note: conda-forge environment.yml is recommended for precompiled igraph/leidenalg binaries.
+anndata==0.14.0
+h5py==3.16.0
+igraph==1.0.0
+leidenalg==0.12.0
+matplotlib==3.11.2
+numba==0.68.1
+numpy==2.5.5
+pandas==3.1.2
+pynndescent==0.8.2
+scanpy==1.13.1
+scikit-learn==1.10.0
+scipy==1.18.1
+seaborn==0.13.2
+statsmodels==0.15.0
+umap-learn==0.6.1
