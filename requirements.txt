@@ -14,4 +14,5 @@ scikit-learn==1.10.0
 scipy==1.18.1
 seaborn==0.13.2
 statsmodels==0.15.0
+streamlit==1.69.0
 umap-learn==0.6.1

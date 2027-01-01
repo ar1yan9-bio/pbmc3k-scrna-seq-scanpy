@@ -83,6 +83,7 @@ Instead of hard-coding barcodes or deleting cells, `src/scrna_pipeline.py` adds 
 ~~~text
 pbmc3k-scrna-seq-scanpy/
 ├── README.md
+├── app.py                           # Interactive Streamlit dashboard
 ├── environment.yml                  # Pinned conda-forge environment
 ├── requirements.txt                 # Pinned core pip dependencies
 ├── .gitignore                       # Excludes data/*, *.h5ad, caches
@@ -144,6 +145,13 @@ micromamba run -n scrna python scripts/run_pipeline.py \
 
 Run `python scripts/run_pipeline.py --help` for all flags (`--min-genes`, `--max-genes`, `--max-pct-mt`, `--min-cells`, `--n-top-genes`, `--n-pcs`, `--n-neighbors`, `--resolution`, `--doublet-rate`, `--doublet-threshold`, `--drop-doublets`, `--drop-aggregates`, `--skip-scrublet`).
 
+### 4. Launch the Interactive Dashboard
+~~~bash
+micromamba run -n scrna streamlit run app.py
+~~~
+
+The Streamlit dashboard supports the built-in `pbmc3k` demo, `.h5ad` / 10x `.h5` / 10x MTX `.zip` uploads (200 MB cap), live QC / resolution / Scrublet / `platelet_min_log1p` controls, live gene UMAP exploration, and CSV / `.h5ad` downloads.
+
 ### Scanpy 1.13.1 / AnnData 0.14.0 Compatibility
 `src/scrna_pipeline.py` uses `sc.pp.neighbors(..., use="obsm.X_pca")` for Scanpy `1.13.1` / AnnData `0.14.0` and passes `use_raw=False` to `sc.tl.rank_genes_groups` so marker testing reads `.X` even if an uploaded `.h5ad` has `.raw`.
 
@@ -152,7 +160,6 @@ Run `python scripts/run_pipeline.py --help` for all flags (`--min-genes`, `--max
 - **Ambient RNA decontamination:** Public `pbmc3k` is a clean baseline dataset; larger clinical or solid-tissue cohorts generally benefit from background RNA correction (e.g., SoupX or CellBender) before normalization and clustering.
 - **Rare-population doublet sensitivity:** Because Scrublet generates synthetic pairs proportionally to cell-type abundance, rare heterotypic aggregates (such as platelet–monocyte complexes) can be missed and should be audited alongside marker-based flags.
 - **Upcoming milestones:**
-  - Interactive **Streamlit dashboard (`app.py`)** wired directly into `src/scrna_pipeline.py` with upload support and live QC, resolution, and aggregate-flag sliders.
   - Reproducible **Docker container** (`Dockerfile` + `.dockerignore`) packaging the pinned environment, CLI runner, and dashboard.
 
 ## References
